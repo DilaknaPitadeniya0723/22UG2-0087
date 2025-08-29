@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Contact Book</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  input { margin: 5px; }
+  button { margin: 5px; }
+  ul { margin-top: 10px; }
+</style>
+<script>
+async function fetchContacts() {
+    try {
+        // Use localhost when accessing from host browser
+        const res = await fetch('http://localhost:5000/contacts'); 
+        const data = await res.json();
+        const list = document.getElementById('contacts');
+        list.innerHTML = '';
+        data.forEach(c => {
+            const li = document.createElement('li');
+            li.textContent = c.name + ' - ' + c.phone;
+            list.appendChild(li);
+        });
+    } catch (err) {
+        console.error('Error fetching contacts:', err);
+    }
+}
+
+async function addContact() {
+    const name = document.getElementById('name').value;
+    const phone = document.getElementById('phone').value;
+    if (!name || !phone) {
+        alert('Please enter both name and phone');
+        return;
+    }
+    try {
+        await fetch('http://localhost:5000/contacts', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({name, phone})
+        });
+        document.getElementById('name').value = '';
+        document.getElementById('phone').value = '';
+        fetchContacts(); // refresh the list
+    } catch (err) {
+        console.error('Error adding contact:', err);
+    }
+}
+
+window.onload = fetchContacts;
+</script>
+</head>
+<body>
+<h1>Contact Book</h1>
+<input id="name" placeholder="Name">
+<input id="phone" placeholder="Phone">
+<button onclick="addContact()">Add Contact</button>
+
+<h2>Contacts List:</h2>
+<ul id="contacts"></ul>
+</body>
+</html>
+
